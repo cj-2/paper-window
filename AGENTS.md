@@ -13,6 +13,18 @@ A pasta `docs/` explica o projeto para o desenvolvedor: como o sistema funciona 
 - Escreva em português, como o restante do projeto. Mudanças visíveis ao usuário também vão para o `README.md` da raiz.
 - Alterações só na documentação não exigem build nem publicação.
 
+## Desenvolver com TDD
+
+Todo código novo ou corrigido é escrito **testes primeiro**. A suíte fica em `tests/PaperWindow.Tests` (xUnit) e roda com `dotnet test tests/PaperWindow.Tests`. O guia completo está em `docs/testes.md`.
+
+- **Ciclo:** vermelho (escreva um teste que descreve o comportamento e **veja-o falhar** pelo motivo certo), verde (o mínimo de código para passar), refatorar (com a suíte verde). Não escreva a implementação antes do teste.
+- **Correção de bug:** primeiro um teste que reproduz o bug e falha; só então a correção. O teste fica na suíte para o bug não voltar.
+- **Antes de dar uma tarefa por concluída, rode a suíte inteira** e relate o resultado como ele é. Não apague nem enfraqueça um teste para fazê-lo passar; se um comportamento muda de propósito, atualize o teste e diga isso.
+- **Os testes não podem mexer no estado real do computador:** nada de registro do Windows, cursores do sistema, `%APPDATA%` do usuário, `settings.json` do Windows Terminal, atalhos globais ou janelas na tela. Use pastas temporárias (`TempDir`) e receba caminhos por parâmetro.
+- **Lógica presa à UI ou ao Win32 não é testável como está:** extraia a regra para uma função ou classe pura (`internal`, visível aos testes) e teste essa parte. A casca fina que sobra (formulários, `Native`, `PaperContext`) pode ficar sem teste automatizado, mas nunca guarde regra de negócio nela.
+- Teste o **comportamento observável** (o que entra e o que sai), não detalhes internos. Um nome de teste descreve a regra em português ou inglês claro.
+- Mudanças só de documentação não precisam de teste.
+
 ## Só implementar quando for pedido
 
 - **Implemente apenas quando o usuário pedir explicitamente** ("implementa", "faz", "cria", "corrige", "aplica" etc.).
