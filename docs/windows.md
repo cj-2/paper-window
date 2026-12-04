@@ -48,6 +48,26 @@ Lê e grava, em `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personali
 
 `Set(dark)` não faz nada se já estiver no modo pedido. Depois de gravar, envia `WM_SETTINGCHANGE` com `"ImmersiveColorSet"` por broadcast (com `SMTO_ABORTIFHUNG` e 1 s de limite), a mesma notificação do app Configurações, para Explorer, barra de tarefas e apps abertos se repintarem na hora. `PaperContext.SetWindowDark` engole erros de permissão/E/S, de modo que falhar aqui nunca derruba o app.
 
+## Windows Terminal
+
+`TerminalTheme.cs` faz o Windows Terminal acompanhar o modo claro/escuro do Windows. O Paper Window **não troca o esquema na hora da virada**: ele grava uma vez, no `settings.json` do terminal, o que o próprio terminal precisa para seguir o Windows:
+
+```json
+"theme": "system",
+"profiles": { "defaults": { "colorScheme": { "light": "One Half Light", "dark": "Dark+" } } }
+```
+
+O terminal recarrega o arquivo sozinho e, daí em diante, troca de esquema sempre que o modo do Windows muda: pela agenda do Paper Window (`ScheduleWindowsTheme`), pelo menu da bandeja ou à mão nas Configurações do Windows. Por isso a opção só troca **nos horários** se a troca do tema do Windows também estiver ligada.
+
+Detalhes:
+
+- **Onde grava:** em cada `settings.json` encontrado (Store, Preview e instalação sem pacote). Só reescreve quando o arquivo ainda não diz exatamente isso.
+- **Quando roda:** em `PaperContext.Apply()`, quando a chave `dia|noite` muda (`_terminalKey`), não a cada ajuste de slider. Desligar a opção **não desfaz** o que foi gravado.
+- **Backup:** na primeira alteração guarda `settings.json.bak-paperwindow` ao lado do original (não sobrescreve um backup existente).
+- **Comentários:** o arquivo é lido tolerando comentários e vírgulas sobrando, mas ao regravar os comentários se perdem e a indentação passa a ser de 2 espaços.
+- **Perfis com `colorScheme` próprio** não são alterados, então não acompanham.
+- **Erros** (arquivo bloqueado, sem permissão, JSON inválido) são ignorados em silêncio; o terminal é quem reclama de um arquivo inválido.
+
 ## Iniciar com o Windows — `Startup` (em `Settings.cs`)
 
 Cria/remove o valor `PaperWindow` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, apontando para `Environment.ProcessPath` (entre aspas). Por usuário, sem precisar de administrador.

@@ -44,6 +44,11 @@ internal sealed class SettingsForm : Form
     readonly DateTimePicker _nightStart = TimePicker();
     readonly CheckBox _windowsDark = new() { Text = "Escuro", AutoSize = true };
     readonly CheckBox _windowsTheme = new() { Text = "Mudar o tema do Windows: claro de dia, escuro à noite", AutoSize = true };
+    readonly bool _terminalFound = TerminalTheme.IsInstalled;
+    readonly List<string> _terminalSchemes = TerminalTheme.SchemeNames();
+    readonly CheckBox _terminalTheme = new() { Text = "Trocar o esquema de cores do Windows Terminal junto com o tema do Windows", AutoSize = true };
+    readonly ComboBox _terminalDay = Combo([]);
+    readonly ComboBox _terminalNight = Combo([]);
     readonly CheckBox _hideTexture = new() { Text = "Esconder a textura em prints, gravações e compartilhamento de tela", AutoSize = true };
     readonly CheckBox _hideMouse = new() { Text = "Esconder rastro e pingos de tinta em prints, gravações e compartilhamento", AutoSize = true };
     readonly TextBox _hotkey = new() { ReadOnly = true, Dock = DockStyle.Fill, ShortcutsEnabled = false, Cursor = Cursors.Hand };
@@ -105,7 +110,13 @@ internal sealed class SettingsForm : Form
                 ("Perfil do dia", ScheduleRow(_dayProfile, _dayStart), null),
                 ("Perfil da noite", ScheduleRow(_nightProfile, _nightStart), null),
                 ("Tema do Windows", _windowsDark, null),
-                (null, _windowsTheme, null)),
+                (null, _windowsTheme, null),
+                (null, Hint(_terminalFound
+                    ? "O terminal acompanha o modo claro/escuro do Windows. Para ele trocar sozinho nos horários, ligue também a opção acima."
+                    : "Windows Terminal não encontrado neste computador."), null),
+                (null, _terminalTheme, null),
+                ("Terminal de dia", _terminalDay, null),
+                ("Terminal à noite", _terminalNight, null)),
             Page("Geral",
                 (null, Hint("Vale para todos os perfis."), null),
                 (null, _hideTexture, null),
@@ -178,6 +189,11 @@ internal sealed class SettingsForm : Form
         _dayStart.ValueChanged += (_, _) => Changed(() => _settings.DayStart = HourMinute(_dayStart));
         _nightStart.ValueChanged += (_, _) => Changed(() => _settings.NightStart = HourMinute(_nightStart));
         _windowsTheme.CheckedChanged += (_, _) => Changed(() => _settings.ScheduleWindowsTheme = _windowsTheme.Checked);
+        _terminalTheme.CheckedChanged += (_, _) => Changed(() => _settings.ScheduleTerminalTheme = _terminalTheme.Checked);
+        _terminalDay.SelectedIndexChanged += (_, _) =>
+            Changed(() => { if (_terminalDay.SelectedItem is string s) _settings.TerminalDayScheme = s; });
+        _terminalNight.SelectedIndexChanged += (_, _) =>
+            Changed(() => { if (_terminalNight.SelectedItem is string s) _settings.TerminalNightScheme = s; });
         _hideTexture.CheckedChanged += (_, _) => Changed(() => _settings.HideTextureFromCapture = _hideTexture.Checked);
         _hideMouse.CheckedChanged += (_, _) => Changed(() => _settings.HideMouseFromCapture = _hideMouse.Checked);
         _startup.CheckedChanged += (_, _) => { if (!_loading) Startup.IsEnabled = _startup.Checked; };
@@ -227,6 +243,9 @@ internal sealed class SettingsForm : Form
         _nightStart.Value = DateTime.Today + _settings.NightStart;
         _windowsTheme.Checked = _settings.ScheduleWindowsTheme;
         _windowsDark.Checked = WindowsTheme.IsDark;
+        _terminalTheme.Checked = _settings.ScheduleTerminalTheme;
+        SelectScheme(_terminalDay, _settings.TerminalDayScheme);
+        SelectScheme(_terminalNight, _settings.TerminalNightScheme);
         _hideTexture.Checked = _settings.HideTextureFromCapture;
         _hideMouse.Checked = _settings.HideMouseFromCapture;
         _startup.Checked = Startup.IsEnabled;
@@ -448,6 +467,16 @@ internal sealed class SettingsForm : Form
 
     // ---- Helpers ----
 
+    /// <summary>Lists the terminal's schemes in <paramref name="box"/> and selects <paramref name="current"/>, adding it if the terminal no longer knows it.</summary>
+    void SelectScheme(ComboBox box, string current)
+    {
+        box.Items.Clear();
+        box.Items.AddRange(_terminalSchemes.Cast<object>().ToArray());
+        int index = _terminalSchemes.FindIndex(n => string.Equals(n, current, StringComparison.OrdinalIgnoreCase));
+        if (index < 0) index = box.Items.Add(current);
+        box.SelectedIndex = index;
+    }
+
     void Changed(Action update)
     {
         if (_loading) return;
@@ -481,6 +510,8 @@ internal sealed class SettingsForm : Form
         _dayProfile.Enabled = _nightProfile.Enabled = _settings.ScheduleEnabled;
         // The times also drive the Windows theme, so they stay editable while either switch is on.
         _dayStart.Enabled = _nightStart.Enabled = _settings.ScheduleEnabled || _settings.ScheduleWindowsTheme;
+        _terminalTheme.Enabled = _terminalFound;
+        _terminalDay.Enabled = _terminalNight.Enabled = _terminalFound && _settings.ScheduleTerminalTheme;
         _deleteProfile.Enabled = _settings.Profiles.Count > 1;
         _saveProfile.Enabled = _settings.HasUnsavedChanges;
     }

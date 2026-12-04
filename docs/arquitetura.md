@@ -25,6 +25,7 @@
 | `CursorTheme.cs` | Cursores desenhados por código e instalação no lugar dos do sistema |
 | `Hotkey.cs` | `Hotkey` (texto ⇄ combinação) e `HotkeyManager` (registro global) |
 | `WindowsTheme.cs` | Alterna o modo claro/escuro do Windows |
+| `TerminalTheme.cs` | Faz o Windows Terminal seguir o modo claro/escuro do Windows (grava o par de esquemas no `settings.json` dele) |
 | `Native.cs` | Declarações P/Invoke e constantes Win32 |
 | `tools/make-icon.ps1` | Gera o `.ico` desenhando o jornalzinho por código |
 
@@ -45,7 +46,7 @@
 1. Calcula a matriz de cor do visual mostrado e a aplica (`SetColorMatrix`).
 2. Instala (ou restaura) o cursor temático com essa mesma matriz.
 3. Configura o `InkLayer` (rastro, pingos, esconder em captura).
-4. Registra o atalho global.
+4. Registra o atalho global e, se a chave dia|noite do Windows Terminal mudou, regrava o `settings.json` do terminal (`TerminalTheme.Apply`).
 5. Abre/fecha os overlays se a textura mudou; ajusta opacidade e exclusão de captura em cada um.
 6. Liga/desliga o timer de manter-no-topo.
 

@@ -24,6 +24,7 @@ Opções **gerais** (valem para todos os perfis):
 | `ToggleHotkey` | Atalho global em texto (`""` = nenhum) |
 | `ScheduleEnabled`, `DayProfile`, `NightProfile`, `DayStart`, `NightStart` | Agenda dia/noite |
 | `ScheduleWindowsTheme` | Alterna claro/escuro do Windows pelos mesmos horários |
+| `ScheduleTerminalTheme`, `TerminalDayScheme`, `TerminalNightScheme` | Faz o Windows Terminal acompanhar o modo claro/escuro do Windows, com o esquema de cores escolhido para o dia e para a noite (padrão: One Half Light e Dark+). Desligado por padrão. Veja [windows.md](windows.md#windows-terminal) |
 | `Profiles`, `ActiveProfile` | Lista de perfis e o ativo |
 
 "Iniciar com o Windows" **não** está aqui: é uma configuração de cada PC, guardada em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` pela classe `Startup`.
@@ -100,6 +101,10 @@ O tema do Windows (`CheckWindowsTheme`) é independente da troca de perfil: usa 
 - **`RefreshControls()`**: puxa os valores atuais para os controles. É chamado pelo `PaperContext` depois de `SaveAndApply()`, para a janela refletir mudanças vindas da bandeja, do atalho ou da agenda.
 - **`UpdateEnabledState()`**: desabilita controles quando o efeito está desligado e as opções de cada efeito de mouse quando ele está desligado; o botão Salvar só fica ativo com `HasUnsavedChanges`; os horários seguem ativos se a agenda *ou* o tema do Windows estiver ligado.
 - **Fechar:** `OnFormClosing` pergunta sobre alterações pendentes (exceto em desligamento do Windows, onde descarta). `OnFormClosed` salva e chama `onChange` para a tela voltar ao visual salvo se o rascunho foi descartado.
+
+### Windows Terminal (aba Dia e noite)
+
+Checkbox **Trocar o esquema de cores do Windows Terminal junto com o tema do Windows** e dois combos (**Terminal de dia** e **Terminal à noite**). Os combos listam os esquemas embutidos mais os personalizados do `settings.json` do terminal (`TerminalTheme.SchemeNames()`, lido uma vez ao abrir a janela); se o esquema salvo não existir mais, ele é acrescentado à lista para a escolha não se perder. Sem Windows Terminal instalado, a opção fica desabilitada com um aviso. É uma opção geral (não entra no perfil nem no rascunho) e usa `Changed(...)`.
 
 ### Gravação do atalho
 

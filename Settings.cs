@@ -97,6 +97,10 @@ internal sealed class Settings
     public TimeSpan NightStart { get; set; } = new(19, 0, 0);
     /// <summary>Also switches Windows to light mode at <see cref="DayStart"/> and dark mode at <see cref="NightStart"/>; independent of <see cref="ScheduleEnabled"/>.</summary>
     public bool ScheduleWindowsTheme { get; set; } = false;
+    /// <summary>Makes Windows Terminal follow the Windows light/dark mode, using <see cref="TerminalDayScheme"/> and <see cref="TerminalNightScheme"/>.</summary>
+    public bool ScheduleTerminalTheme { get; set; } = false;
+    public string TerminalDayScheme { get; set; } = TerminalTheme.DefaultDay;
+    public string TerminalNightScheme { get; set; } = TerminalTheme.DefaultNight;
 
     /// <summary>Whether <paramref name="time"/> falls in the night period; the night may cross midnight. Equal times mean always day.</summary>
     public bool IsNight(TimeSpan time) =>
@@ -204,6 +208,8 @@ internal sealed class Settings
         if (Profiles.Count == 0) Profiles.Add(new Profile());
         if (!Profiles.Any(p => p.Name == ActiveProfile)) ActiveProfile = Profiles[0].Name;
         if (!Hotkey.TryParse(ToggleHotkey, out _)) ToggleHotkey = Hotkey.Default.ToString();
+        TerminalDayScheme = string.IsNullOrWhiteSpace(TerminalDayScheme) ? TerminalTheme.DefaultDay : TerminalDayScheme.Trim();
+        TerminalNightScheme = string.IsNullOrWhiteSpace(TerminalNightScheme) ? TerminalTheme.DefaultNight : TerminalNightScheme.Trim();
         DayStart = TimeOfDay(DayStart);
         NightStart = TimeOfDay(NightStart);
         FixScheduleProfiles();

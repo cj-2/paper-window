@@ -44,6 +44,7 @@ internal sealed class PaperContext : ApplicationContext
     readonly DateTime _themeNotBefore = DateTime.Now.AddSeconds(30);
     bool? _themeNight;          // period the Windows theme schedule last applied; null = not applied yet
     string? _scheduleKey;      // period + profile the schedule last applied; null when it has not applied anything yet
+    string? _terminalKey;      // terminal schemes last written (or "" when the option is off); avoids rewriting on every Apply
     SettingsForm? _settingsForm;
 
     public PaperContext()
@@ -114,6 +115,13 @@ internal sealed class PaperContext : ApplicationContext
         Hotkey.TryParse(_settings.ToggleHotkey, out var hotkey);
         _hotkeys.Set(hotkey);
         _toggleItem.ShortcutKeyDisplayString = hotkey?.ToString();
+
+        string terminalKey = _settings.ScheduleTerminalTheme ? $"{_settings.TerminalDayScheme}|{_settings.TerminalNightScheme}" : "";
+        if (terminalKey != _terminalKey)
+        {
+            _terminalKey = terminalKey;
+            if (terminalKey.Length > 0) TerminalTheme.Apply(_settings.TerminalDayScheme, _settings.TerminalNightScheme);
+        }
 
         string? wanted = _settings.Enabled ? _settings.Shown.Texture : null;
         if (wanted != _overlayTexture)

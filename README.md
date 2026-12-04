@@ -38,6 +38,7 @@ No topo ficam **Efeito ativo** e o **Perfil** que está sendo editado. Abaixo, a
 | Dia e noite | Trocar de perfil automaticamente entre dia e noite | Ativa o perfil do dia e o da noite nos horários escolhidos (veja [Dia e noite](#dia-e-noite)) |
 | Dia e noite | Tema do Windows: Escuro | Liga/desliga o modo escuro do Windows na hora (apps e sistema). Também no menu da bandeja, em **Tema escuro do Windows** |
 | Dia e noite | Mudar o tema do Windows: claro de dia, escuro à noite | Usa os mesmos horários para alternar o modo claro/escuro do Windows (apps e sistema). Funciona com ou sem a troca de perfil |
+| Dia e noite | Trocar o esquema de cores do Windows Terminal junto com o tema do Windows | Faz o Windows Terminal usar um esquema claro quando o Windows está no modo claro e um escuro no modo escuro. Desligada por padrão. Escolha os esquemas em **Terminal de dia** (padrão One Half Light) e **Terminal à noite** (padrão Dark+) |
 | Geral | Esconder a textura em prints, gravações e compartilhamento de tela | A textura continua visível para você, mas não aparece em prints, gravações nem compartilhamento de tela (Windows 10 2004+). Ligada por padrão |
 | Geral | Esconder rastro e pingos de tinta em prints, gravações e compartilhamento | O mesmo para o rastro e os pingos de tinta. Desligada por padrão, para que apareçam na gravação e mostrem onde você aponta e clica |
 | Geral | Atalho liga/desliga | Atalho global para ligar/desligar o efeito |
@@ -67,6 +68,8 @@ Com **Trocar de perfil automaticamente entre dia e noite** marcado, o programa a
 - No menu da bandeja, **Perfil** mostra qual período e perfil estão agendados agora.
 
 Com **Mudar o tema do Windows: claro de dia, escuro à noite** marcado, o programa põe o Windows no modo claro no horário do dia e no modo escuro no horário da noite (o mesmo que Configurações > Personalização > Cores, para apps e sistema). Funciona sozinho, sem precisar da troca de perfil, e segue as mesmas regras de quando acontece. Ao abrir o programa, o tema só é ajustado depois de 30 s, para dar tempo de o Windows terminar de carregar o tema ao iniciar. Um modo escolhido à mão nas Configurações do Windows vale até a próxima virada de período. Desligar a opção deixa o Windows no modo em que estiver.
+
+Com **Trocar o esquema de cores do Windows Terminal junto com o tema do Windows** marcado, o programa configura o Windows Terminal para seguir o modo claro/escuro do Windows, usando os esquemas escolhidos para o dia e para a noite. O terminal troca de esquema sempre que o modo do Windows muda; para isso acontecer nos horários, ligue também **Mudar o tema do Windows**. O programa edita o `settings.json` do Windows Terminal (guarda uma cópia em `settings.json.bak-paperwindow`); desligar a opção não desfaz o que já foi gravado. Perfis do terminal com esquema de cores próprio não são alterados.
 
 ### Atalho de teclado
 
