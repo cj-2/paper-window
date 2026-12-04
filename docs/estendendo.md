@@ -2,10 +2,12 @@
 
 Receitas práticas para as mudanças mais comuns, e armadilhas que já aparecem no código.
 
+Todas as receitas abaixo seguem TDD: **comece pelo teste** (veja [testes.md](testes.md)).
+
 ## Adicionar uma opção de visual ao perfil
 
 1. **`Profile`** (`Settings.cs`): propriedade com valor padrão.
-2. Mesmo arquivo: incluir a propriedade em `CopyLookFrom`, `SameLook` e `Normalize` (faixa/validação). Esquecer um deles quebra, respectivamente, o "Salvar", a detecção de alterações pendentes ou a validação de arquivos importados.
+2. Mesmo arquivo: incluir a propriedade em `CopyLookFrom`, `SameLook` e `Normalize` (faixa/validação). Esquecer um deles quebra, respectivamente, o "Salvar", a detecção de alterações pendentes ou a validação de arquivos importados. Os testes de `ProfileTests` falham se `CopyLookFrom` ou `SameLook` esquecerem a propriedade.
 3. **`SettingsForm`**: criar o controle, colocá-lo na aba certa (`Page(...)`), ligar o evento a `EditLook(...)`, preencher o valor em `RefreshControls()` e, se precisar, ajustar `UpdateLabels()` / `UpdateEnabledState()`.
 4. **`PaperContext.Apply()`**: ler o valor de `Shown` e aplicá-lo.
 5. Documentação: `README.md` da raiz (tabela de opções, seção de perfis) e o documento do assunto em `docs/`.

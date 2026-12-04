@@ -114,6 +114,14 @@ dotnet publish -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile
 O executável sai em `publish\PaperWindow.exe` (precisa do .NET 10 Desktop Runtime instalado).
 Se quiser um exe que roda em qualquer PC sem runtime, troque por `-p:SelfContained=true` (fica com ~70 MB comprimido).
 
+## Testes
+
+```bash
+dotnet test tests/PaperWindow.Tests
+```
+
+A suíte (xUnit) cobre as regras de configuração, perfis, agenda, atalho, cores, textura, tinta e cursores, sem mexer no seu Windows. O projeto é desenvolvido com TDD; veja [docs/testes.md](docs/testes.md).
+
 ## Ajustes
 
 - Novos efeitos de cor: adicione uma linha em `ColorEffects.All` (`ColorEffects.cs`) com cor da tinta, cor do papel e quanto da cor original manter

@@ -17,4 +17,10 @@
     <EmbeddedResource Include="assets\paper.ico" LogicalName="paper.ico" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The test project lives in tests\ and must not be compiled into the app. -->
+    <Compile Remove="tests\**" />
+    <InternalsVisibleTo Include="PaperWindow.Tests" />
+  </ItemGroup>
+
 </Project>

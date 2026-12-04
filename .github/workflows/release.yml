@@ -19,6 +19,9 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Testes
+        run: dotnet test tests/PaperWindow.Tests -c Release
+
       - name: Publicar (self-contained, não precisa de .NET instalado)
         shell: pwsh
         run: |

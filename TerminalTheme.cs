@@ -37,10 +37,13 @@ internal static class TerminalTheme
     public static bool IsInstalled => SettingsFiles().Any();
 
     /// <summary>Built-in schemes plus the custom ones defined in the terminal's settings.</summary>
-    public static List<string> SchemeNames()
+    public static List<string> SchemeNames() => SchemeNames(SettingsFiles());
+
+    /// <summary>Same, reading the custom schemes from the given settings files.</summary>
+    internal static List<string> SchemeNames(IEnumerable<string> files)
     {
         var names = BuiltIn.ToList();
-        foreach (string file in SettingsFiles())
+        foreach (string file in files)
         {
             try
             {
@@ -59,9 +62,12 @@ internal static class TerminalTheme
     /// Leaves a file alone when it already says so. Keeps one backup (settings.json.bak-paperwindow) of the original.
     /// Profiles that set their own colorScheme are not touched, so they keep it.
     /// </summary>
-    public static void Apply(string day, string night)
+    public static void Apply(string day, string night) => Apply(day, night, SettingsFiles());
+
+    /// <summary>Same, on the given settings files (tests pass temporary ones; the app passes the real ones).</summary>
+    internal static void Apply(string day, string night, IEnumerable<string> files)
     {
-        foreach (string file in SettingsFiles())
+        foreach (string file in files.ToList())
         {
             try
             {
