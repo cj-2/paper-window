@@ -74,11 +74,20 @@ Resultado por camada:
 | Textura | Não, por padrão (configurável) | É uma janela com a flag |
 | Tinta (rastro e pingos) | Não, por padrão (configurável) | É uma janela com a flag, enquanto a opção estiver ligada |
 | Cursor temático | **Sempre** | Substitui o cursor do próprio Windows; não é uma janela do programa |
-| Filtro de cor | **Sim, em todas as capturas testadas** | Não é uma janela, então a flag não se aplica. Não há controle do programa sobre isso |
+| Filtro de cor | **Depende da ferramenta** | Não é uma janela, então a flag não se aplica. GDI e DXGI o incluem; a Ferramenta de Captura do Windows não |
 
-**Observação testada:** o filtro de cor **aparece** nas capturas. Medindo a média de uma área vazia do Windows Terminal (fundo claro) com o app rodando, três métodos deram o mesmo tom quente (`#F1E2CB`): GDI (`Graphics.CopyFromScreen` e `ffmpeg -f gdigrab`) e DXGI Desktop Duplication (`ffmpeg ddagrab`, o mecanismo de vários gravadores de tela). Com o app fechado a mesma área saiu neutra (`#F3F3F3`). Cuidado ao repetir o teste: `PrintWindow` lê só o conteúdo da janela, antes do filtro, e dá a cor "limpa" mesmo com o efeito ligado. Não foram testados o Windows Graphics Capture (Ferramenta de Captura, Xbox Game Bar) nem o compartilhamento de apps de reunião; a expectativa é a mesma, porque o filtro é aplicado pelo Windows na imagem final da tela.
+**Observação testada:** o filtro de cor depende da ferramenta de captura. Medindo a média de uma área clara da tela com o app rodando:
 
-Quando o pedido é "capturar sem nenhum efeito", o que o programa consegue garantir é a textura (e a tinta, se a opção estiver ligada). O filtro de cor e o cursor temático não podem ser escondidos. Para uma captura totalmente "limpa", desligue o efeito (atalho `Ctrl+Alt+Win+P`), que também restaura os cursores.
+| Ferramenta | Inclui o filtro? | Cor medida |
+|---|---|---|
+| GDI (`Graphics.CopyFromScreen`, `ffmpeg -f gdigrab`) | **Sim** | `#F1E2CB` / `#F8E9D1` (quente) |
+| DXGI Desktop Duplication (`ffmpeg ddagrab`) | **Sim** | `#F1E2CB` (quente) |
+| Ferramenta de Captura do Windows (Win+Shift+S) | **Não** | `#FFFFFF` (cor original) |
+| Sem o app (referência) | n/a | `#F3F3F3` (neutro) |
+
+Ou seja: prints pela Ferramenta de Captura saem sem o filtro, mas gravadores e scripts que usam GDI ou DXGI o registram. Não foram testados Xbox Game Bar nem compartilhamento de apps de reunião. Cuidado ao repetir o teste: `PrintWindow` lê só o conteúdo da janela, antes do filtro, e dá a cor "limpa" mesmo com o efeito ligado, então não serve para medir isso. Ao testar a Ferramenta de Captura por script, o recorte abre no editor; é preciso copiar (Ctrl+C) para ler a imagem da área de transferência.
+
+Quando o pedido é "capturar sem nenhum efeito", o que o programa consegue garantir é a textura (e a tinta, se a opção estiver ligada). O cursor temático não pode ser escondido, e o filtro de cor some só em algumas ferramentas (veja a tabela acima). Para uma captura totalmente "limpa", desligue o efeito (atalho `Ctrl+Alt+Win+P`), que também restaura os cursores.
 
 ## O que o programa desfaz ao sair
 
