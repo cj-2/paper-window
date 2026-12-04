@@ -147,6 +147,17 @@ public class TerminalThemeTests
     }
 
     [Fact]
+    public void The_default_schemes_are_built_in_ones_the_terminal_knows()
+    {
+        var names = TerminalTheme.SchemeNames([]);
+
+        Assert.Equal("Tango Light", TerminalTheme.DefaultDay);
+        Assert.Equal("Tango Dark", TerminalTheme.DefaultNight);
+        Assert.Contains(TerminalTheme.DefaultDay, names);
+        Assert.Contains(TerminalTheme.DefaultNight, names);
+    }
+
+    [Fact]
     public void SchemeNames_adds_custom_schemes_without_duplicates()
     {
         using var dir = new TempDir();

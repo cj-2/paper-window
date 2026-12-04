@@ -54,7 +54,7 @@ Lê e grava, em `HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personali
 
 ```json
 "theme": "system",
-"profiles": { "defaults": { "colorScheme": { "light": "One Half Light", "dark": "Dark+" } } }
+"profiles": { "defaults": { "colorScheme": { "light": "Tango Light", "dark": "Tango Dark" } } }
 ```
 
 O terminal recarrega o arquivo sozinho e, daí em diante, troca de esquema sempre que o modo do Windows muda: pela agenda do Paper Window (`ScheduleWindowsTheme`), pelo menu da bandeja ou à mão nas Configurações do Windows. Por isso a opção só troca **nos horários** se a troca do tema do Windows também estiver ligada.

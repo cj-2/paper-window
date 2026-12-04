@@ -308,7 +308,7 @@ public class SettingsTests
         Assert.False(s.ScheduleTerminalTheme);
         Assert.Equal(new TimeSpan(7, 0, 0), s.DayStart);
         Assert.Equal(new TimeSpan(19, 0, 0), s.NightStart);
-        Assert.Equal("One Half Light", s.TerminalDayScheme);
-        Assert.Equal("Dark+", s.TerminalNightScheme);
+        Assert.Equal("Tango Light", s.TerminalDayScheme);
+        Assert.Equal("Tango Dark", s.TerminalNightScheme);
     }
 }

@@ -10,7 +10,7 @@ namespace PaperWindow;
 /// </summary>
 internal static class TerminalTheme
 {
-    public const string DefaultDay = "One Half Light", DefaultNight = "Dark+";
+    public const string DefaultDay = "Tango Light", DefaultNight = "Tango Dark";
 
     // The schemes that ship with Windows Terminal; the user's own are read from the "schemes" list of the file.
     static readonly string[] BuiltIn =

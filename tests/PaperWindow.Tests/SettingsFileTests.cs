@@ -147,8 +147,8 @@ public class SettingsFileTests
     {
         var s = ReadJson("""{ "TerminalDayScheme": "  ", "TerminalNightScheme": "", "Profiles": [{}] }""");
 
-        Assert.Equal("One Half Light", s.TerminalDayScheme);
-        Assert.Equal("Dark+", s.TerminalNightScheme);
+        Assert.Equal("Tango Light", s.TerminalDayScheme);
+        Assert.Equal("Tango Dark", s.TerminalNightScheme);
     }
 
     [Fact]
