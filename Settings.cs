@@ -84,7 +84,7 @@ internal sealed class Settings
     /// <summary>Keeps the paper texture out of screenshots, recordings and screen sharing.</summary>
     public bool HideTextureFromCapture { get; set; } = true;
     /// <summary>Keeps the ink trail and ink drops out of captures; off by default, since they help show where you point.</summary>
-    public bool HideMouseFromCapture { get; set; } = false;
+    public bool HideMouseFromCapture { get; set; } = true;
     public string ToggleHotkey { get; set; } = Hotkey.Default.ToString();   // "" = no hotkey
     public string ActiveProfile { get; set; } = Profile.DefaultName;
     public List<Profile> Profiles { get; set; } = [new Profile()];
@@ -310,6 +310,18 @@ internal static class Startup
 {
     const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     const string RunValue = "PaperWindow";
+
+    /// <summary>True when the exe sits somewhere that will still exist at the next login (not %TEMP%, where zip previews run).</summary>
+    public static bool CanRegister(string? exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath)) return false;
+        var temp = Path.GetFullPath(Path.GetTempPath());
+        return !Path.GetFullPath(exePath).StartsWith(temp, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Startup is turned on once, at the first run, so the user keeps the right to turn it off later.</summary>
+    public static bool ShouldEnableOnFirstRun(bool firstRun, bool alreadyEnabled, string? exePath) =>
+        firstRun && !alreadyEnabled && CanRegister(exePath);
 
     public static bool IsEnabled
     {

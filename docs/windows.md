@@ -72,6 +72,8 @@ Detalhes:
 
 Cria/remove o valor `PaperWindow` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, apontando para `Environment.ProcessPath` (entre aspas). Por usuário, sem precisar de administrador.
 
+**Ligada na primeira execução:** quando não existe `settings.json` (primeira vez no PC), `PaperContext` liga a opção, se `Startup.ShouldEnableOnFirstRun` permitir. Ela só liga se o exe estiver num lugar estável (`CanRegister`): um exe aberto de dentro de um zip roda em `%TEMP%\Temp1_nome.zip\`, pasta que o Windows apaga depois, e o registro apontaria para um arquivo inexistente. Depois da primeira execução o programa não mexe mais, para respeitar quem desligar.
+
 ## Eventos do sistema (`SystemEvents`)
 
 | Evento | Reação |

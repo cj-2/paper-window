@@ -16,7 +16,7 @@ public class SettingsFileTests
         using var dir = new TempDir();
         var s = new Settings
         {
-            Enabled = false, HideTextureFromCapture = false, HideMouseFromCapture = true, ToggleHotkey = "Ctrl+Alt+F9",
+            Enabled = false, HideTextureFromCapture = false, HideMouseFromCapture = false, ToggleHotkey = "Ctrl+Alt+F9",
             ScheduleEnabled = true, ScheduleWindowsTheme = true, DayStart = new(6, 30, 0), NightStart = new(21, 15, 0),
             ScheduleTerminalTheme = true, TerminalDayScheme = "Tango Light", TerminalNightScheme = "Vintage",
         };
@@ -31,7 +31,7 @@ public class SettingsFileTests
 
         Assert.False(back.Enabled);
         Assert.False(back.HideTextureFromCapture);
-        Assert.True(back.HideMouseFromCapture);
+        Assert.False(back.HideMouseFromCapture);
         Assert.Equal("Ctrl+Alt+F9", back.ToggleHotkey);
         Assert.True(back.ScheduleEnabled);
         Assert.True(back.ScheduleWindowsTheme);
@@ -85,10 +85,10 @@ public class SettingsFileTests
     [Fact]
     public void The_old_hide_option_is_ignored_when_the_new_ones_exist()
     {
-        var s = ReadJson("""{ "HideTextureFromCapture": false, "HideFromCapture": true, "Profiles": [{}] }""");
+        var s = ReadJson("""{ "HideTextureFromCapture": true, "HideFromCapture": false, "Profiles": [{}] }""");
 
-        Assert.False(s.HideTextureFromCapture);
-        Assert.False(s.HideMouseFromCapture);   // its own default, not the old value
+        Assert.True(s.HideTextureFromCapture);
+        Assert.True(s.HideMouseFromCapture);   // its own default, not the old "false"
     }
 
     [Fact]

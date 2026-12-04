@@ -20,7 +20,7 @@ Opções **gerais** (valem para todos os perfis):
 | Campo | Para quê |
 |---|---|
 | `Enabled` | Liga/desliga todo o efeito |
-| `HideTextureFromCapture` / `HideMouseFromCapture` | Esconder textura / tinta em capturas |
+| `HideTextureFromCapture` / `HideMouseFromCapture` | Esconder textura / tinta em capturas (ambas ligadas por padrão) |
 | `ToggleHotkey` | Atalho global em texto (`""` = nenhum) |
 | `ScheduleEnabled`, `DayProfile`, `NightProfile`, `DayStart`, `NightStart` | Agenda dia/noite |
 | `ScheduleWindowsTheme` | Alterna claro/escuro do Windows pelos mesmos horários |
@@ -28,7 +28,7 @@ Opções **gerais** (valem para todos os perfis):
 | `ScheduleTerminalTheme`, `TerminalDayScheme`, `TerminalNightScheme` | Faz o Windows Terminal acompanhar o modo claro/escuro do Windows, com o esquema de cores escolhido para o dia e para a noite (padrão: Tango Light e Tango Dark). Desligado por padrão. Veja [windows.md](windows.md#windows-terminal) |
 | `Profiles`, `ActiveProfile` | Lista de perfis e o ativo |
 
-"Iniciar com o Windows" **não** está aqui: é uma configuração de cada PC, guardada em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` pela classe `Startup`.
+"Iniciar com o Windows" **não** está aqui: é uma configuração de cada PC, guardada em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` pela classe `Startup`. Vem ligada na primeira execução (veja [windows.md](windows.md#iniciar-com-o-windows--startup-em-settingscs)).
 
 ### Arquivo
 

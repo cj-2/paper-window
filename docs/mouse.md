@@ -89,4 +89,4 @@ Tudo que é medido em pixels (largura, raio, passo mínimo) é multiplicado por 
 
 ## Captura de tela
 
-A janela da tinta pode ser excluída de prints/gravações pela opção `HideMouseFromCapture` (desligada por padrão: o rastro ajuda a mostrar onde você aponta). O cursor temático **sempre** aparece em capturas, porque substitui o cursor do próprio Windows.
+A janela da tinta pode ser excluída de prints/gravações pela opção `HideMouseFromCapture` (ligada por padrão; quem grava a tela e quer mostrar onde aponta pode desligá-la). O cursor temático **sempre** aparece em capturas, porque substitui o cursor do próprio Windows.

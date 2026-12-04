@@ -301,7 +301,7 @@ public class SettingsTests
 
         Assert.True(s.Enabled);
         Assert.True(s.HideTextureFromCapture);
-        Assert.False(s.HideMouseFromCapture);
+        Assert.True(s.HideMouseFromCapture);
         Assert.Equal("Ctrl+Alt+Win+P", s.ToggleHotkey);
         Assert.False(s.ScheduleEnabled);
         Assert.False(s.ScheduleWindowsTheme);

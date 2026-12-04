@@ -64,7 +64,7 @@ O controle vem da flag `WDA_EXCLUDEFROMCAPTURE`, ligada com `SetWindowDisplayAff
 - A janela continua **visível no monitor**, mas o Windows a **deixa fora da composição usada para captura**: prints, gravações e compartilhamento de tela.
 - A flag é **por janela**. Por isso há duas opções independentes:
   - `HideTextureFromCapture` (padrão **ligada**): afeta os `OverlayForm` (textura).
-  - `HideMouseFromCapture` (padrão **desligada**): afeta a janela do `InkLayer`. Fica desligada de propósito, para o rastro e os pingos aparecerem em gravações e mostrarem onde você aponta e clica.
+  - `HideMouseFromCapture` (padrão **ligada**): afeta a janela do `InkLayer`. Quem quiser que o rastro e os pingos apareçam em gravações, para mostrar onde aponta e clica, desliga a opção.
 - Requer Windows 10 build 19041 ou superior. Em builds antigos o mesmo valor agiria como `WDA_MONITOR` (a janela viraria uma caixa preta na captura). Por isso `SetCaptureExcluded` retorna sem fazer nada nessas versões.
 
 Resultado por camada:
@@ -72,13 +72,13 @@ Resultado por camada:
 | Camada | Aparece na captura? | Motivo |
 |---|---|---|
 | Textura | Não, por padrão (configurável) | É uma janela com a flag |
-| Tinta (rastro e pingos) | Sim, por padrão (configurável) | É uma janela; a flag só entra se a opção estiver ligada |
+| Tinta (rastro e pingos) | Não, por padrão (configurável) | É uma janela com a flag, enquanto a opção estiver ligada |
 | Cursor temático | **Sempre** | Substitui o cursor do próprio Windows; não é uma janela do programa |
-| Filtro de cor | **Depende da ferramenta** | Não é uma janela, então a flag não se aplica. Não há controle do programa sobre isso |
+| Filtro de cor | **Sim, em todas as capturas testadas** | Não é uma janela, então a flag não se aplica. Não há controle do programa sobre isso |
 
-**Observação testada:** uma captura por GDI (`Graphics.CopyFromScreen`, do .NET) **incluiu** o filtro de cor: a média de cor de uma área da tela veio em tom quente com o app rodando e em cores normais depois de fechá-lo. Outras ferramentas (por exemplo as que usam a API de captura de tela do Windows 10+ ou o compartilhamento de tela de apps de reunião) não foram testadas e podem se comportar de outro jeito.
+**Observação testada:** o filtro de cor **aparece** nas capturas. Medindo a média de uma área vazia do Windows Terminal (fundo claro) com o app rodando, três métodos deram o mesmo tom quente (`#F1E2CB`): GDI (`Graphics.CopyFromScreen` e `ffmpeg -f gdigrab`) e DXGI Desktop Duplication (`ffmpeg ddagrab`, o mecanismo de vários gravadores de tela). Com o app fechado a mesma área saiu neutra (`#F3F3F3`). Cuidado ao repetir o teste: `PrintWindow` lê só o conteúdo da janela, antes do filtro, e dá a cor "limpa" mesmo com o efeito ligado. Não foram testados o Windows Graphics Capture (Ferramenta de Captura, Xbox Game Bar) nem o compartilhamento de apps de reunião; a expectativa é a mesma, porque o filtro é aplicado pelo Windows na imagem final da tela.
 
-Quando o pedido é "capturar sem nenhum efeito", o que o programa consegue garantir é a textura (e a tinta, se a opção estiver ligada). O filtro de cor e o cursor temático dependem da ferramenta de captura ou não podem ser escondidos. Para uma captura totalmente "limpa", desligue o efeito (atalho `Ctrl+Alt+Win+P`), que também restaura os cursores.
+Quando o pedido é "capturar sem nenhum efeito", o que o programa consegue garantir é a textura (e a tinta, se a opção estiver ligada). O filtro de cor e o cursor temático não podem ser escondidos. Para uma captura totalmente "limpa", desligue o efeito (atalho `Ctrl+Alt+Win+P`), que também restaura os cursores.
 
 ## O que o programa desfaz ao sair
 

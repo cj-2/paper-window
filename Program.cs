@@ -105,6 +105,8 @@ internal sealed class PaperContext : ApplicationContext
 
         CheckSchedule();
         Apply();
+        if (Startup.ShouldEnableOnFirstRun(_firstRun, Startup.IsEnabled, Environment.ProcessPath))
+            Startup.IsEnabled = true;
         if (_firstRun) ShowSettings();
         else if (_hotkeys.Failed)
             _tray.ShowBalloonTip(5000, "Paper Window",
