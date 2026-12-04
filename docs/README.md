@@ -16,7 +16,7 @@ Esta pasta explica **como o programa funciona por dentro**, para quem desenvolve
 
 ## Resumo em um parágrafo
 
-Paper Window é um app de bandeja (WinForms, .NET 8) que deixa a tela com cara de papel/e-ink. Faz isso com três camadas independentes: um **filtro de cor** de tela cheia (API de Magnification do Windows), uma **textura** desenhada numa janela transparente que não captura cliques, e **efeitos de mouse** (cursor desenhado por código, rastro e pingos de tinta). Tudo é controlado por **perfis** salvos em JSON, com troca automática entre dia e noite.
+Paper Window é um app de bandeja (WinForms, .NET 10) que deixa a tela com cara de papel/e-ink. Faz isso com três camadas independentes: um **filtro de cor** de tela cheia (API de Magnification do Windows), uma **textura** desenhada numa janela transparente que não captura cliques, e **efeitos de mouse** (cursor desenhado por código, rastro e pingos de tinta). Tudo é controlado por **perfis** salvos em JSON, com troca automática entre dia e noite.
 
 ## Como manter esta documentação
 

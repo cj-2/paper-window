@@ -88,4 +88,10 @@ Os handlers são removidos em `ExitThreadCore`.
 dotnet publish -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -o publish
 ```
 
-Gera `publish\PaperWindow.exe` (depende do .NET 8 Desktop Runtime). A pasta `publish/`, `bin/` e `obj/` ficam fora do git.
+Gera `publish\PaperWindow.exe` (depende do .NET 10 Desktop Runtime). A pasta `publish/`, `bin/` e `obj/` ficam fora do git.
+
+### Releases para outras pessoas
+
+O workflow `.github/workflows/release.yml` roda quando uma tag `v*` é enviada (`git tag v1.0.0 && git push origin v1.0.0`). Ele publica o exe **self-contained** (`SelfContained=true`, `PublishSingleFile`, `EnableCompressionInSingleFile`), para quem baixa não precisar do .NET, compacta junto com o `LICENSE`, gera o SHA256 e cria o release no GitHub com as notas automáticas. A versão do assembly vem da tag (`-p:Version`).
+
+O exe **não é assinado**, então o SmartScreen avisa na primeira execução (o README explica como seguir). Assinar (por exemplo pelo SignPath Foundation, que atende projetos open source) é o passo que remove ou reduz o aviso. O projeto usa a licença MIT (`LICENSE`).

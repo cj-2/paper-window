@@ -88,16 +88,31 @@ Se outro programa já usa a combinação, aparece um aviso em vermelho na janela
 - Efeitos ou texturas que não existem nesta versão voltam para o padrão, e valores fora da faixa são ajustados para 0–100%.
 - "Iniciar com o Windows" não entra no arquivo, porque é uma configuração de cada computador.
 
+## Instalar
+
+1. Baixe o `PaperWindow-vX.Y.Z-win-x64.zip` mais recente em [Releases](../../releases) e extraia. Não precisa instalar o .NET.
+2. Rode o `PaperWindow.exe`. A janela de configurações abre sozinha na primeira vez.
+
+**Aviso do Windows:** o programa ainda não é assinado digitalmente, então o SmartScreen pode mostrar "O Windows protegeu o computador". Clique em **Mais informações** e depois em **Executar assim mesmo**. O código-fonte é todo deste repositório.
+
+Para conferir que o arquivo não foi alterado, compare o hash com o do arquivo `.sha256` do release:
+
+```powershell
+(Get-FileHash .\PaperWindow-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
+```
+
+**Desinstalar:** desmarque **Iniciar com o Windows** nas configurações, saia pela bandeja (**Sair**, que devolve cores e cursores) e apague o `PaperWindow.exe`. As configurações ficam em `%APPDATA%\PaperWindow` e podem ser apagadas também.
+
 ## Compilar
 
-Requer o .NET 8 SDK.
+Requer o .NET 10 SDK.
 
 ```bash
 dotnet publish -c Release -r win-x64 -p:SelfContained=false -p:PublishSingleFile=true -o publish
 ```
 
-O executável sai em `publish\PaperWindow.exe` (precisa do .NET 8 Desktop Runtime instalado).
-Se quiser um exe que roda em qualquer PC sem runtime, troque por `-p:SelfContained=true` (fica com ~150 MB).
+O executável sai em `publish\PaperWindow.exe` (precisa do .NET 10 Desktop Runtime instalado).
+Se quiser um exe que roda em qualquer PC sem runtime, troque por `-p:SelfContained=true` (fica com ~70 MB comprimido).
 
 ## Ajustes
 

@@ -2,7 +2,7 @@
 
 ## Stack
 
-- .NET 8, Windows Forms (`net8.0-windows`), `WinExe`, DPI `PerMonitorV2`.
+- .NET 10, Windows Forms (`net10.0-windows`), `WinExe`, DPI `PerMonitorV2`.
 - `AllowUnsafeBlocks` ligado: a textura e a camada de tinta mexem direto nos pixels dos bitmaps.
 - Sem dependências externas (NuGet). Tudo que não é .NET é P/Invoke em `Native.cs`.
 - O ícone (`assets/paper.ico`) é embutido como recurso `paper.ico` e lido por `AppIcon`.

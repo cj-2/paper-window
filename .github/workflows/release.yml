@@ -1,0 +1,44 @@
+name: Release
+
+# Publica uma versão no GitHub Releases quando uma tag "vX.Y.Z" é enviada:
+#   git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publicar (self-contained, não precisa de .NET instalado)
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          dotnet publish PaperWindow.csproj -c Release -r win-x64 `
+            -p:SelfContained=true -p:PublishSingleFile=true `
+            -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:Version=$version -o out
+
+      - name: Compactar e gerar SHA256
+        shell: pwsh
+        run: |
+          $zip = "PaperWindow-${{ github.ref_name }}-win-x64.zip"
+          Compress-Archive -Path out\PaperWindow.exe, LICENSE -DestinationPath $zip
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  " + $zip | Set-Content "$zip.sha256" -Encoding ascii
+
+      - name: Criar o release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" PaperWindow-*.zip PaperWindow-*.zip.sha256 `
+            --title "Paper Window ${{ github.ref_name }}" --generate-notes
