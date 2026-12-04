@@ -80,6 +80,8 @@ Regras (a chave `_scheduleKey = "período|perfil"` evita reaplicar):
 
 O tema do Windows (`CheckWindowsTheme`) é independente da troca de perfil: usa `_themeNight` para só agir quando o período muda, e chama `WindowsTheme.Set(dark)`.
 
+**Atraso na abertura:** `CheckWindowsTheme` não faz nada até 30 s depois de o programa abrir (`_themeNotBefore`). Com "Iniciar com o Windows", a primeira checagem aconteceria durante o login, quando o Explorer ainda carrega o tema do usuário, e a gravação no registro podia ser sobrescrita ou não repintar. Nesse intervalo `_themeNight` não é marcado, então o `_scheduleTimer` (30 s) aplica o tema na primeira checagem depois do prazo. Só o tema do Windows espera: troca de perfil e filtro de cor continuam imediatos, e o tema escolhido à mão no menu da bandeja também.
+
 ## Janela de configurações — `SettingsForm.cs`
 
 ### Estrutura

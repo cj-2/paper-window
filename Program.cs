@@ -40,6 +40,8 @@ internal sealed class PaperContext : ApplicationContext
     readonly InkLayer _ink = new();   // ink trail and ink drops
     readonly bool _magReady;
     string? _overlayTexture;   // texture id the current overlays were built with; null when none are open
+    // At login Explorer may still be loading the user's theme; applying the Windows theme this early can be overwritten or not repaint.
+    readonly DateTime _themeNotBefore = DateTime.Now.AddSeconds(30);
     bool? _themeNight;          // period the Windows theme schedule last applied; null = not applied yet
     string? _scheduleKey;      // period + profile the schedule last applied; null when it has not applied anything yet
     SettingsForm? _settingsForm;
@@ -197,6 +199,7 @@ internal sealed class PaperContext : ApplicationContext
             _themeNight = null;
             return;
         }
+        if (DateTime.Now < _themeNotBefore) return;   // startup grace period; the 30 s schedule timer retries
         bool night = _settings.IsNight(now);
         if (night == _themeNight) return;
         _themeNight = night;

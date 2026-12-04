@@ -66,7 +66,7 @@ Com **Trocar de perfil automaticamente entre dia e noite** marcado, o programa a
 - Excluir um perfil usado no agendamento faz o horário apontar para o primeiro perfil; renomear acompanha o novo nome.
 - No menu da bandeja, **Perfil** mostra qual período e perfil estão agendados agora.
 
-Com **Mudar o tema do Windows: claro de dia, escuro à noite** marcado, o programa põe o Windows no modo claro no horário do dia e no modo escuro no horário da noite (o mesmo que Configurações > Personalização > Cores, para apps e sistema). Funciona sozinho, sem precisar da troca de perfil, e segue as mesmas regras de quando acontece. Um modo escolhido à mão nas Configurações do Windows vale até a próxima virada de período. Desligar a opção deixa o Windows no modo em que estiver.
+Com **Mudar o tema do Windows: claro de dia, escuro à noite** marcado, o programa põe o Windows no modo claro no horário do dia e no modo escuro no horário da noite (o mesmo que Configurações > Personalização > Cores, para apps e sistema). Funciona sozinho, sem precisar da troca de perfil, e segue as mesmas regras de quando acontece. Ao abrir o programa, o tema só é ajustado depois de 30 s, para dar tempo de o Windows terminar de carregar o tema ao iniciar. Um modo escolhido à mão nas Configurações do Windows vale até a próxima virada de período. Desligar a opção deixa o Windows no modo em que estiver.
 
 ### Atalho de teclado
 
