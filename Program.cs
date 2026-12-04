@@ -128,6 +128,8 @@ internal sealed class PaperContext : ApplicationContext
         Apply();
         if (Startup.ShouldEnableOnFirstRun(_firstRun, Startup.IsEnabled, Environment.ProcessPath))
             Startup.IsEnabled = true;
+        if (Startup.NeedsRepair(Startup.RegisteredCommand, Environment.ProcessPath))
+            Startup.IsEnabled = true;   // startup is on but points at an old copy: follow the exe that is running
         if (_firstRun) ShowSettings();
         else if (_hotkeys.Failed)
             _tray.ShowBalloonTip(5000, "Paper Window",

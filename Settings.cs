@@ -323,18 +323,37 @@ internal static class Startup
     public static bool ShouldEnableOnFirstRun(bool firstRun, bool alreadyEnabled, string? exePath) =>
         firstRun && !alreadyEnabled && CanRegister(exePath);
 
-    public static bool IsEnabled
+    /// <summary>What goes in the Run key: the exe path in quotes (paths may have spaces).</summary>
+    public static string Command(string exePath) => $"\"{exePath}\"";
+
+    /// <summary>
+    /// True when startup is on but points at another exe than the one running (the program was updated or
+    /// moved). Never turns on a startup that is off, and never points it at an unstable place.
+    /// </summary>
+    public static bool NeedsRepair(string? registeredCommand, string? exePath)
+    {
+        if (string.IsNullOrWhiteSpace(registeredCommand) || !CanRegister(exePath)) return false;
+        return !string.Equals(registeredCommand.Trim().Trim('"'), exePath, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The raw value in the Run key, or null when startup is off.</summary>
+    public static string? RegisteredCommand
     {
         get
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-            return key?.GetValue(RunValue) is string;
+            return key?.GetValue(RunValue) as string;
         }
+    }
+
+    public static bool IsEnabled
+    {
+        get => RegisteredCommand is not null;
         set
         {
             using var key = Registry.CurrentUser.CreateSubKey(RunKey);
             if (value)
-                key.SetValue(RunValue, $"\"{Environment.ProcessPath}\"");
+                key.SetValue(RunValue, Command(Environment.ProcessPath!));
             else
                 key.DeleteValue(RunValue, false);
         }

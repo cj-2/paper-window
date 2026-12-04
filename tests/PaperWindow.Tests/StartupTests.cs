@@ -49,6 +49,45 @@ public class StartupTests
         Assert.False(Startup.ShouldEnableOnFirstRun(firstRun: true, alreadyEnabled: true, @"D:\Apps\PaperWindow.exe"));
     }
 
+    // --- keeping the registered path pointing at the exe that is running ---
+
+    [Fact]
+    public void The_registered_command_is_the_exe_path_in_quotes()
+    {
+        Assert.Equal("\"D:\\Apps\\PaperWindow.exe\"", Startup.Command(@"D:\Apps\PaperWindow.exe"));
+    }
+
+    [Fact]
+    public void A_registered_path_to_another_place_is_repaired()
+    {
+        Assert.True(Startup.NeedsRepair("\"D:\\Old\\PaperWindow.exe\"", @"D:\New\PaperWindow.exe"));
+    }
+
+    [Theory]
+    [InlineData("\"D:\\Apps\\PaperWindow.exe\"")]
+    [InlineData("\"d:\\apps\\paperwindow.exe\"")]   // Windows paths ignore case
+    [InlineData(@"D:\Apps\PaperWindow.exe")]        // quotes are not significant
+    public void A_registered_path_that_is_already_right_is_left_alone(string registered)
+    {
+        Assert.False(Startup.NeedsRepair(registered, @"D:\Apps\PaperWindow.exe"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    public void Startup_that_is_turned_off_is_not_turned_back_on(string? registered)
+    {
+        // The user (or the checkbox) removed it; only an existing entry is ever repaired.
+        Assert.False(Startup.NeedsRepair(registered, @"D:\New\PaperWindow.exe"));
+    }
+
+    [Fact]
+    public void The_entry_is_not_pointed_at_an_unstable_place()
+    {
+        Assert.False(Startup.NeedsRepair("\"D:\\Old\\PaperWindow.exe\"", InTemp("Temp1_x.zip", "PaperWindow.exe")));
+        Assert.False(Startup.NeedsRepair("\"D:\\Old\\PaperWindow.exe\"", null));
+    }
+
     [Fact]
     public void Startup_is_not_turned_on_from_an_unstable_place()
     {

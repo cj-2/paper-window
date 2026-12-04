@@ -86,7 +86,9 @@ Detalhes:
 
 Cria/remove o valor `PaperWindow` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, apontando para `Environment.ProcessPath` (entre aspas). Por usuário, sem precisar de administrador.
 
-**Ligada na primeira execução:** quando não existe `settings.json` (primeira vez no PC), `PaperContext` liga a opção, se `Startup.ShouldEnableOnFirstRun` permitir. Ela só liga se o exe estiver num lugar estável (`CanRegister`): um exe aberto de dentro de um zip roda em `%TEMP%\Temp1_nome.zip\`, pasta que o Windows apaga depois, e o registro apontaria para um arquivo inexistente. Depois da primeira execução o programa não mexe mais, para respeitar quem desligar.
+**Ligada na primeira execução:** quando não existe `settings.json` (primeira vez no PC), `PaperContext` liga a opção, se `Startup.ShouldEnableOnFirstRun` permitir. Ela só liga se o exe estiver num lugar estável (`CanRegister`): um exe aberto de dentro de um zip roda em `%TEMP%\Temp1_nome.zip\`, pasta que o Windows apaga depois, e o registro apontaria para um arquivo inexistente. Depois da primeira execução o programa não liga a opção de novo, para respeitar quem desligar.
+
+**Caminho acompanha o exe:** a chave guarda o caminho do exe que estava em uso quando a opção foi ligada. Se o programa foi atualizado ou movido para outra pasta, no login abriria a cópia antiga (ou nada, se ela foi apagada). Por isso, ao abrir, `PaperContext` chama `Startup.NeedsRepair(valor registrado, exe atual)` e, se a opção está ligada e aponta para outro exe, regrava o caminho com o do exe em execução. A regra é conservadora: nunca liga uma inicialização que está desligada, e não grava caminhos de `%TEMP%` (zip aberto sem extrair). Atenção para quem desenvolve: rodar um build de `bin\` com a opção ligada aponta a inicialização para ele; abra o exe de `publish\` depois para voltar.
 
 ## Eventos do sistema (`SystemEvents`)
 
