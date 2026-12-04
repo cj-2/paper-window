@@ -7,7 +7,7 @@ Este documento junta o que está espalhado nos outros: **onde cada coisa roda**,
 Não há processos separados para mouse, efeitos ou textura.
 
 - `Program.Main` é `[STAThread]` e roda `Application.Run(new PaperContext())`: o loop de mensagens do WinForms, na thread de UI.
-- O mutex `Local\PaperWindow.SingleInstance` só impede uma segunda cópia do programa.
+- O mutex `Local\PaperWindow.SingleInstance` (`InstanceGuard`) mantém uma cópia só, e a mais nova vence: ela pede à antiga que feche (veja [windows.md](windows.md#instância-única)).
 - Todos os timers são `System.Windows.Forms.Timer`, que disparam **na thread de UI**:
 
 | Timer | Intervalo | Dono | Para quê |

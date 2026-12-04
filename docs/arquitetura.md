@@ -11,7 +11,8 @@
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `Program.cs` | `Main` (instância única por mutex), `AppIcon` e `PaperContext`, o **orquestrador** do app |
+| `Program.cs` | `Main`, `AppIcon` e `PaperContext`, o **orquestrador** do app |
+| `InstanceGuard.cs` | Instância única: a cópia mais nova do programa fecha a antiga e assume o lugar |
 | `Settings.cs` | `Profile` (um visual), `Settings` (tudo que é salvo, mais rascunho e regras de perfis) e `Startup` (iniciar com o Windows) |
 | `SettingsForm.cs` | Janela de configurações (abas, prévia ao vivo, salvar/novo/renomear/excluir, importar/exportar, gravação do atalho) |
 | `NameDialog.cs` | Diálogo modal pequeno que pede o nome de um perfil |
@@ -57,7 +58,7 @@ Regra do projeto: **quem muda uma configuração chama `Apply()`** (direto ou vi
 ### Ciclo de vida
 
 ```
-Main ── mutex de instância única ── Application.Run(PaperContext)
+Main ── InstanceGuard (a cópia mais nova fecha a antiga) ── Application.Run(PaperContext)
   construtor: MagInitialize → CursorTheme.Restore → monta bandeja/menu/timers
               → CheckSchedule → Apply → (1ª execução: abre configurações)
   em execução: eventos (atalho, menu, timers, SystemEvents) → SaveAndApply/Apply

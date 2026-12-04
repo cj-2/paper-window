@@ -102,7 +102,7 @@ Para conferir que o arquivo não foi alterado, compare o hash com o do arquivo `
 (Get-FileHash .\PaperWindow-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
 ```
 
-**Atualizando:** o programa avisa com um balão na bandeja quando existe uma versão nova no GitHub (ele só avisa, não instala). Clique no balão para abrir a página, baixe o zip, saia do programa pela bandeja e troque o `PaperWindow.exe`; suas configurações ficam em `%APPDATA%\PaperWindow` e continuam valendo. Para checar na hora, use **Verificar atualizações...** no menu da bandeja. A versão aparece na aba **Geral**.
+**Atualizando:** o programa avisa com um balão na bandeja quando existe uma versão nova no GitHub (ele só avisa, não instala). Clique no balão para abrir a página, baixe o zip e abra o novo `PaperWindow.exe`: ele fecha sozinho a versão que estava aberta e assume o lugar dela (se quiser, apague o exe antigo depois); suas configurações ficam em `%APPDATA%\PaperWindow` e continuam valendo. Para checar na hora, use **Verificar atualizações...** no menu da bandeja. A versão aparece na aba **Geral**.
 
 **Privacidade do aviso:** a verificação consulta `api.github.com` no máximo uma vez por dia e não envia nenhum dado seu (só o nome e a versão do programa). Dá para desligar em **Geral → Avisar quando houver versão nova**.
 

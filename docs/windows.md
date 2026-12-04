@@ -20,7 +20,21 @@ Tudo que fala com o sistema operacional fica concentrado em poucos pontos. Este 
 
 ## Instância única
 
-`Program.Main` cria um `Mutex` `Local\PaperWindow.SingleInstance`. Se já existir, a segunda execução sai sem fazer nada.
+Só uma cópia roda por vez, e **a mais nova vence**: abrir o programa de novo (por exemplo, o exe de uma versão nova) fecha a cópia que já estava aberta e assume o lugar dela. Isso mora em `InstanceGuard.cs`.
+
+Como funciona, quando uma segunda cópia abre:
+
+1. Ela tenta o `Mutex` `Local\PaperWindow.SingleInstance`. Livre: segue em frente (caso normal).
+2. Ocupado: sinaliza o evento nomeado `Local\PaperWindow.SingleInstance.Quit`. A cópia antiga, que escuta esse evento, chama `PaperContext.RequestExit()` (posta `ExitThread` na thread de UI) e fecha normalmente: restaura cursores, tira o filtro, remove o ícone da bandeja.
+3. A nova **espera até 5 s** a antiga terminar. O mutex só é liberado quando a antiga encerra de verdade (no `Dispose` do guard, depois do `Application.Run`), então as duas nunca ficam ativas ao mesmo tempo.
+4. Se a antiga não responde (uma versão de antes deste recurso, que só segura o mutex, ou uma janela de configurações que recusou fechar), a nova **encerra os outros `PaperWindow.exe` da mesma sessão do Windows** (`Program.KillOtherCopies`) e espera mais 5 s. Se ainda assim não conseguir, sai em silêncio.
+
+Detalhes e armadilhas:
+
+- Um mutex pertence à thread que o pegou, por isso o guard usa **uma thread de fundo própria** que fica com o mutex e escuta o evento durante toda a vida do programa.
+- Cópia encerrada à força deixa o mutex "abandonado"; o guard trata isso como livre (`AbandonedMutexException`). O encerramento à força não restaura os cursores, mas a cópia nova faz isso ao abrir (`CursorTheme.Restore`), e o filtro de cor some junto com o processo.
+- O nome do mutex é parâmetro de `InstanceGuard.Acquire`, para os testes usarem nomes únicos sem tocar no mutex do programa de verdade.
+- Rodar uma versão **mais antiga** sobre uma mais nova também a troca: vale sempre a última aberta.
 
 ## Atalho global — `Hotkey.cs`
 

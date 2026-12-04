@@ -7,11 +7,30 @@ internal static class Program
     [STAThread]
     static void Main()
     {
-        using var mutex = new Mutex(true, @"Local\PaperWindow.SingleInstance", out bool first);
-        if (!first) return;
+        // The newest copy wins: it asks the running one to exit (and closes it by force if it is a
+        // version that cannot be asked).
+        PaperContext? context = null;
+        using var guard = InstanceGuard.Acquire(@"Local\PaperWindow.SingleInstance",
+            onReplaced: () => context?.RequestExit(), forceClose: KillOtherCopies);
+        if (guard is null) return;
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new PaperContext());
+        context = new PaperContext();
+        Application.Run(context);
+    }
+
+    /// <summary>Ends other copies of this program in the same Windows session (versions that do not answer the exit request).</summary>
+    static void KillOtherCopies()
+    {
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        foreach (var p in System.Diagnostics.Process.GetProcessesByName(me.ProcessName))
+        {
+            using (p)
+            {
+                if (p.Id == me.Id || p.SessionId != me.SessionId) continue;
+                try { p.Kill(); p.WaitForExit(3000); } catch { /* already gone or not allowed */ }
+            }
+        }
     }
 }
 
@@ -28,6 +47,7 @@ internal static class AppIcon
 /// <summary>Tray app: screen-wide color filter + paper grain overlay on every monitor, driven by <see cref="Settings"/>.</summary>
 internal sealed class PaperContext : ApplicationContext
 {
+    SynchronizationContext? _ui;   // to hand work from other threads to the UI thread
     readonly bool _firstRun = !Settings.Exists;
     readonly Settings _settings = Settings.Load();
     readonly NotifyIcon _tray;
@@ -87,6 +107,7 @@ internal sealed class PaperContext : ApplicationContext
         _tray.BalloonTipClicked += (_, _) => OpenUrl(_balloonUrl);
         _tray.BalloonTipClosed += (_, _) => _balloonUrl = null;
 
+        _ui = SynchronizationContext.Current;   // WinForms installs it once the first control exists (the tray icon)
         _topmostTimer.Tick += (_, _) =>
         {
             _overlays.ForEach(o => o.KeepOnTop());
@@ -398,6 +419,9 @@ internal sealed class PaperContext : ApplicationContext
         var effect = new Native.MAGCOLOREFFECT { Transform = m };
         Native.MagSetFullscreenColorEffect(ref effect);
     }
+
+    /// <summary>A newer copy of the program asked this one to exit. Called from another thread.</summary>
+    public void RequestExit() => _ui?.Post(_ => ExitThread(), null);
 
     protected override void ExitThreadCore()
     {
