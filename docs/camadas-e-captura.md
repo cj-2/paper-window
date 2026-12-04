@@ -47,6 +47,10 @@ Consequência prática: como tudo roda na thread de UI, um trabalho pesado dentr
 
 `LayeredWindow` combina estilos que a tornam só uma imagem na tela: `WS_EX_LAYERED` (bitmap com alfa por pixel), `WS_EX_TRANSPARENT` (cliques passam), `WS_EX_NOACTIVATE` (não rouba foco), `WS_EX_TOOLWINDOW` (fora do Alt+Tab) e `WS_EX_TOPMOST`. Sem `ShowInTaskbar`. Detalhes em [visual.md](visual.md).
 
+### Por que o overlay não cobre o monitor inteiro
+
+O overlay de textura tem 1 px a menos de altura que o monitor. Com o tamanho exato, o Windows o confunde com um app em tela cheia e liga o "Não incomodar" automático. Detalhes em [visual.md](visual.md#por-que-o-overlay-tem-1-px-a-menos-de-altura).
+
 ### Por que a textura e a tinta ganham a cor do perfil
 
 As duas janelas são desenhadas pelo compositor e entram no resultado que passa pela matriz de cor. Não é preciso calcular nada: o grão e a tinta já saem na tonalidade do perfil.

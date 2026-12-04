@@ -38,6 +38,7 @@ Herde de `LayeredWindow` e use `Present(bitmap, posição)`. Lembre-se de:
 - **`SetSystemCursor` assume a posse do handle** passado. Não destrua o cursor depois (veja `MakeCursor`).
 - **DPI.** Medidas em pixel (largura da tinta, raio do pingo, passo mínimo) são multiplicadas por `DeviceDpi / 96`. Valores novos em pixel devem seguir o mesmo padrão.
 - **Botões do mouse trocados.** `GetAsyncKeyState` lê o botão **físico**; `Native.PrimaryButtonDown()` já considera `SystemInformation.MouseButtonsSwapped`. Use-a em vez de ler `VK_LBUTTON` direto.
+- **Janelas que cobrem o monitor inteiro.** O Windows as vê como app em tela cheia e liga o "Não incomodar" automático. Deixe uma folga (o `OverlayForm` tem 1 px a menos) em qualquer camada nova que cubra a tela.
 - **`unsafe`.** `PaperTexture.Create` e `InkLayer.Render` escrevem direto na memória do bitmap com ponteiros. Respeite `Stride` e os limites do bitmap.
 - **Alterações no formato do JSON.** Arquivos antigos precisam continuar abrindo. Trate a migração dentro de `Settings.Read` (como já é feito para `HideFromCapture` e para arquivos sem `Profiles`) e documente em [configuracoes.md](configuracoes.md).
 

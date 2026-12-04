@@ -81,6 +81,10 @@ Métodos principais:
 
 `OverlayForm` é um `LayeredWindow` que, ao criar o handle, gera a textura com o tamanho do monitor e a apresenta. **Há uma por monitor** (`Screen.AllScreens`). Quando o estilo de textura ou os monitores mudam, `PaperContext` descarta todas e recria (`CloseOverlays` / `OpenOverlays`).
 
+### Por que o overlay tem 1 px a menos de altura
+
+Uma janela sempre no topo que cobre o monitor **exatamente** é tratada pelo Windows como aplicativo em tela cheia (`SHQueryUserNotificationState` devolve `QUNS_BUSY`). Isso aciona a regra automática do "Não incomodar" (Assistente de foco: "quando estou usando um aplicativo no modo de tela cheia"), que ficava ligada enquanto o efeito estava ativo. O `OverlayForm` fica então 1 px mais baixo que o monitor; a faixa sem textura de 1 px na borda inferior é imperceptível. Verificado medindo `SHQueryUserNotificationState`: `BUSY` com o overlay do tamanho do monitor, `ACCEPTS_NOTIFICATIONS` com 1 px de folga. Não volte a cobrir o monitor inteiro.
+
 ### Por que a textura também passa pelo filtro de cor
 
 A janela da textura é composta *antes* do filtro da Magnification, então o grão herda as cores do perfil sem trabalho extra. O mesmo vale para a camada de tinta do mouse.
