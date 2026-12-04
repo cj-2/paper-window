@@ -29,6 +29,7 @@ A suíte roda em menos de um segundo e **não depende de nada instalado além do
 | `PaperTextureTests` | Ids estáveis, tamanho, repetição do tile a cada 512 px, determinismo, alfa máximo e cor do grão |
 | `InkTests` | Pingo (raio, força, tempo de vida), filtro 1€, `Stroke` (pontos, soltar, pressão, expirar), curva suave e o `Render` da camada de tinta |
 | `CursorThemeTests` | Ids estáveis, paleta sob o filtro, desenho de cada estilo e do cursor de texto |
+| `AppVersionTests`, `UpdateCheckerTests` | Versão do programa, leitura e comparação de versões, resposta do GitHub (inclusive URLs não confiáveis), cada estado da verificação com um download falso, frequência e "avisar uma vez por versão" |
 | `TerminalThemeTests` | Gravação do par de esquemas no `settings.json` do terminal (backup, idempotência, comentários, arquivo inválido), lista de esquemas |
 
 Os testes de **ids estáveis** protegem o que fica gravado nos arquivos dos usuários: renomear um id (`pena`, `eink`, `fibras`...) reinicia silenciosamente o perfil de quem já salvou.

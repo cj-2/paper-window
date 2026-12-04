@@ -25,6 +25,8 @@
 | `CursorTheme.cs` | Cursores desenhados por código e instalação no lugar dos do sistema |
 | `Hotkey.cs` | `Hotkey` (texto ⇄ combinação) e `HotkeyManager` (registro global) |
 | `WindowsTheme.cs` | Alterna o modo claro/escuro do Windows |
+| `AppVersion.cs` | Versão do programa (vem da tag do release; `0.0.0-dev` em build local) |
+| `UpdateChecker.cs` | Consulta o último release no GitHub e compara versões. Só avisa, não instala |
 | `TerminalTheme.cs` | Faz o Windows Terminal seguir o modo claro/escuro do Windows (grava o par de esquemas no `settings.json` dele) |
 | `Native.cs` | Declarações P/Invoke e constantes Win32 |
 | `tools/make-icon.ps1` | Gera o `.ico` desenhando o jornalzinho por código |

@@ -42,6 +42,7 @@ No topo ficam **Efeito ativo** e o **Perfil** que está sendo editado. Abaixo, a
 | Geral | Esconder a textura em prints, gravações e compartilhamento de tela | A textura continua visível para você, mas não aparece em prints, gravações nem compartilhamento de tela (Windows 10 2004+). Ligada por padrão |
 | Geral | Esconder rastro e pingos de tinta em prints, gravações e compartilhamento | O mesmo para o rastro e os pingos de tinta. Desligada por padrão, para que apareçam na gravação e mostrem onde você aponta e clica |
 | Geral | Atalho liga/desliga | Atalho global para ligar/desligar o efeito |
+| Geral | Avisar quando houver versão nova | Consulta o GitHub no máximo uma vez por dia e mostra um balão na bandeja quando há versão nova. Ligada por padrão. **Verificar agora** checa na hora e a versão do programa aparece ao lado |
 | Geral | Iniciar com o Windows | Abre sozinho ao fazer login (`HKCU\...\Run`) |
 
 ### Perfis
@@ -100,6 +101,10 @@ Para conferir que o arquivo não foi alterado, compare o hash com o do arquivo `
 ```powershell
 (Get-FileHash .\PaperWindow-vX.Y.Z-win-x64.zip -Algorithm SHA256).Hash
 ```
+
+**Atualizando:** o programa avisa com um balão na bandeja quando existe uma versão nova no GitHub (ele só avisa, não instala). Clique no balão para abrir a página, baixe o zip, saia do programa pela bandeja e troque o `PaperWindow.exe`; suas configurações ficam em `%APPDATA%\PaperWindow` e continuam valendo. Para checar na hora, use **Verificar atualizações...** no menu da bandeja. A versão aparece na aba **Geral**.
+
+**Privacidade do aviso:** a verificação consulta `api.github.com` no máximo uma vez por dia e não envia nenhum dado seu (só o nome e a versão do programa). Dá para desligar em **Geral → Avisar quando houver versão nova**.
 
 **Desinstalar:** desmarque **Iniciar com o Windows** nas configurações, saia pela bandeja (**Sair**, que devolve cores e cursores) e apague o `PaperWindow.exe`. As configurações ficam em `%APPDATA%\PaperWindow` e podem ser apagadas também.
 

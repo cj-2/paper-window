@@ -44,6 +44,10 @@ internal sealed class PaperContext : ApplicationContext
     readonly DateTime _themeNotBefore = DateTime.Now.AddSeconds(30);
     bool? _themeNight;          // period the Windows theme schedule last applied; null = not applied yet
     string? _scheduleKey;      // period + profile the schedule last applied; null when it has not applied anything yet
+    readonly DateTime _updateNotBefore = DateTime.Now.AddSeconds(60);   // not while Windows is still starting up
+    DateTime _updateRetryAfter;     // a failed automatic check (offline) is retried after this, not on every tick
+    bool _checkingUpdates;
+    string? _balloonUrl;           // page to open when the "new version" balloon is clicked; null for any other balloon
     string? _terminalKey;      // terminal schemes last written (or "" when the option is off); avoids rewriting on every Apply
     SettingsForm? _settingsForm;
 
@@ -68,17 +72,20 @@ internal sealed class PaperContext : ApplicationContext
         menu.Opening += (_, _) => darkItem.Checked = WindowsTheme.IsDark;
         _profilesItem.DropDownItems.Add(new ToolStripMenuItem());   // placeholder so the submenu arrow shows
         _profilesItem.DropDownOpening += (_, _) => BuildProfilesMenu();
+        menu.Items.Add(new ToolStripMenuItem("Verificar atualizações...", null, (_, _) => _ = CheckForUpdatesAsync(manual: true)));
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Sair", null, (_, _) => ExitThread());
 
         _tray = new NotifyIcon
         {
             Icon = AppIcon.Get(SystemInformation.SmallIconSize),
-            Text = "Paper Window",
+            Text = AppVersion.IsDevelopment(AppVersion.Current) ? "Paper Window (dev)" : $"Paper Window {AppVersion.Current}",
             ContextMenuStrip = menu,
             Visible = true,
         };
         _tray.DoubleClick += (_, _) => ShowSettings();
+        _tray.BalloonTipClicked += (_, _) => OpenUrl(_balloonUrl);
+        _tray.BalloonTipClosed += (_, _) => _balloonUrl = null;
 
         _topmostTimer.Tick += (_, _) =>
         {
@@ -88,7 +95,11 @@ internal sealed class PaperContext : ApplicationContext
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
         SystemEvents.TimeChanged += OnTimeChanged;
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
-        _scheduleTimer.Tick += (_, _) => CheckSchedule();
+        _scheduleTimer.Tick += (_, _) =>
+        {
+            CheckSchedule();
+            MaybeCheckForUpdates();
+        };
         _scheduleTimer.Start();
         _hotkeys.Pressed += ToggleEnabled;
 
@@ -221,6 +232,81 @@ internal sealed class PaperContext : ApplicationContext
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException) { }
     }
 
+    // ---- Updates ----
+
+    /// <summary>Automatic check: at most once a day, only when the option is on, and not right at startup.</summary>
+    void MaybeCheckForUpdates()
+    {
+        if (_checkingUpdates || DateTime.Now < _updateNotBefore || DateTime.Now < _updateRetryAfter) return;
+        if (!UpdateChecker.ShouldCheck(_settings.CheckForUpdates, _settings.LastUpdateCheck, DateTime.UtcNow)) return;
+        _updateRetryAfter = DateTime.Now.AddHours(1);
+        _ = CheckForUpdatesAsync(manual: false);
+    }
+
+    /// <summary>Asks GitHub for the latest release. Manual checks answer in a message box; automatic ones only show a balloon when there is news.</summary>
+    async Task CheckForUpdatesAsync(bool manual)
+    {
+        if (_checkingUpdates) return;
+        _checkingUpdates = true;
+        UpdateResult result;
+        try { result = await UpdateChecker.ForGitHub(AppVersion.Current).CheckAsync(); }
+        finally { _checkingUpdates = false; }
+
+        if (result.Status != UpdateStatus.Failed)
+        {
+            _settings.LastUpdateCheck = DateTime.UtcNow;
+            _settings.Save();
+        }
+        if (manual) ShowUpdateResult(result);
+        else NotifyUpdate(result);
+    }
+
+    void NotifyUpdate(UpdateResult result)
+    {
+        if (result.Status != UpdateStatus.Available || result.Version == null) return;
+        if (!UpdateChecker.ShouldNotify(result.Version, _settings.LastNotifiedVersion)) return;
+        _settings.LastNotifiedVersion = result.Version;
+        _settings.Save();
+        _balloonUrl = result.Url;
+        _tray.ShowBalloonTip(10_000, "Paper Window", $"A versão {result.Version} está disponível. Clique para baixar.", ToolTipIcon.Info);
+    }
+
+    void ShowUpdateResult(UpdateResult result)
+    {
+        IWin32Window? owner = _settingsForm is { IsDisposed: false } ? _settingsForm : null;
+        string current = AppVersion.Display(AppVersion.Current);
+        switch (result.Status)
+        {
+            case UpdateStatus.Available:
+                var answer = MessageBox.Show(owner, $"A versão {result.Version} está disponível (você usa a {current}).\n\nAbrir a página de download?",
+                    "Paper Window", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+                if (answer == DialogResult.Yes) OpenUrl(result.Url);
+                break;
+            case UpdateStatus.UpToDate:
+                MessageBox.Show(owner, $"Você está na versão mais recente ({current}).", "Paper Window", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                break;
+            case UpdateStatus.Development:
+                MessageBox.Show(owner, $"Esta é uma versão de desenvolvimento. A última versão publicada é a {result.Version}.", "Paper Window",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                break;
+            case UpdateStatus.NoRelease:
+                MessageBox.Show(owner, "Ainda não há nenhuma versão publicada.", "Paper Window", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                break;
+            default:
+                MessageBox.Show(owner, "Não foi possível verificar agora. Confira a conexão com a internet e tente de novo.", "Paper Window",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                break;
+        }
+    }
+
+    /// <summary>Opens a GitHub page in the default browser; anything else is ignored.</summary>
+    static void OpenUrl(string? url)
+    {
+        if (!UpdateChecker.IsSafeUrl(url)) return;
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url!) { UseShellExecute = true }); }
+        catch (System.ComponentModel.Win32Exception) { }
+    }
+
     void OnTimeChanged(object? sender, EventArgs e) => CheckSchedule();
 
     void OnPowerModeChanged(object? sender, PowerModeChangedEventArgs e)
@@ -261,7 +347,7 @@ internal sealed class PaperContext : ApplicationContext
         {
             Apply();
             SynchronizationContext.Current?.Post(_ => CheckSchedule(), null);
-        });
+        }, () => _ = CheckForUpdatesAsync(manual: true));
         _settingsForm.FormClosed += (_, _) => _settingsForm = null;
         _settingsForm.Show();
         _settingsForm.Activate();

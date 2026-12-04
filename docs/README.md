@@ -12,6 +12,7 @@ Esta pasta explica **como o programa funciona por dentro**, para quem desenvolve
 | [configuracoes.md](configuracoes.md) | Modelo de dados, perfis, rascunho, agenda dia/noite, importar/exportar e janela de configurações |
 | [camadas-e-captura.md](camadas-e-captura.md) | Threads e timers, as camadas de tela, por que cada uma aparece (ou não) em capturas, o que é desfeito ao sair |
 | [windows.md](windows.md) | Integração com o Windows: P/Invoke, atalho global, registro, captura de tela |
+| [atualizacoes.md](atualizacoes.md) | Versão do programa e aviso de nova versão (GitHub), frequência, privacidade, como lançar |
 | [testes.md](testes.md) | TDD, como rodar a suíte, o que está coberto e o que não está |
 | [estendendo.md](estendendo.md) | Receitas para adicionar opções, efeitos e camadas; armadilhas e depuração |
 

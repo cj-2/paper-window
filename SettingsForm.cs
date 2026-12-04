@@ -9,6 +9,7 @@ internal sealed class SettingsForm : Form
     readonly Settings _settings;
     readonly HotkeyManager _hotkeys;
     readonly Action _onChange;
+    readonly Action _checkUpdates;
 
     readonly CheckBox _enabled = new() { Text = "Efeito ativo", AutoSize = true };
     readonly ComboBox _profile = Combo([]);
@@ -53,15 +54,18 @@ internal sealed class SettingsForm : Form
     readonly CheckBox _hideMouse = new() { Text = "Esconder rastro e pingos de tinta em prints, gravações e compartilhamento", AutoSize = true };
     readonly TextBox _hotkey = new() { ReadOnly = true, Dock = DockStyle.Fill, ShortcutsEnabled = false, Cursor = Cursors.Hand };
     readonly Label _hotkeyStatus = new() { AutoSize = true, MaximumSize = new Size(300, 0), Margin = new Padding(0, 0, 0, 6) };
+    readonly CheckBox _updateCheck = new() { Text = "Avisar quando houver versão nova (consulta o GitHub no máximo uma vez por dia)", AutoSize = true };
+    readonly Button _checkNow = new() { Text = "Verificar agora", AutoSize = true };
     readonly CheckBox _startup = new() { Text = "Iniciar com o Windows", AutoSize = true };
     readonly TabControl _tabs = new() { Margin = new Padding(0, 6, 0, 0) };
     bool _loading;
 
-    public SettingsForm(Settings settings, HotkeyManager hotkeys, Action onChange)
+    public SettingsForm(Settings settings, HotkeyManager hotkeys, Action onChange, Action checkUpdates)
     {
         _settings = settings;
         _hotkeys = hotkeys;
         _onChange = onChange;
+        _checkUpdates = checkUpdates;
 
         Text = "Paper Window — Configurações";
         Icon = AppIcon.Get(SystemInformation.IconSize);
@@ -79,6 +83,12 @@ internal sealed class SettingsForm : Form
         var renameProfile = new Button { Text = "Renomear...", AutoSize = true };
         var profileButtons = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 0, 0, 6) };
         profileButtons.Controls.AddRange([_saveProfile, newProfile, renameProfile, _deleteProfile]);
+
+        var versionRow = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+        versionRow.Controls.AddRange([
+            new Label { Text = AppVersion.Display(AppVersion.Current), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 6, 12, 0) },
+            _checkNow,
+        ]);
 
         // Above the tabs: what the look tabs act on (on/off and which profile is being edited).
         var header = Grid();
@@ -123,7 +133,9 @@ internal sealed class SettingsForm : Form
                 (null, _hideMouse, null),
                 ("Atalho liga/desliga", _hotkey, null),
                 ("", _hotkeyStatus, null),
-                (null, _startup, null)),
+                (null, _startup, null),
+                (null, _updateCheck, null),
+                ("Versão", versionRow, null)),
         ]);
 
         var import = new Button { Text = "Importar...", AutoSize = true };
@@ -197,6 +209,8 @@ internal sealed class SettingsForm : Form
         _hideTexture.CheckedChanged += (_, _) => Changed(() => _settings.HideTextureFromCapture = _hideTexture.Checked);
         _hideMouse.CheckedChanged += (_, _) => Changed(() => _settings.HideMouseFromCapture = _hideMouse.Checked);
         _startup.CheckedChanged += (_, _) => { if (!_loading) Startup.IsEnabled = _startup.Checked; };
+        _updateCheck.CheckedChanged += (_, _) => Changed(() => _settings.CheckForUpdates = _updateCheck.Checked);
+        _checkNow.Click += (_, _) => _checkUpdates();
         _windowsDark.CheckedChanged += (_, _) => { if (!_loading) PaperContext.SetWindowsDark(_windowsDark.Checked); };
         // The theme can change outside this window (tray menu, Windows Settings, the schedule): show it as it is now.
         Activated += (_, _) => { _loading = true; _windowsDark.Checked = WindowsTheme.IsDark; _loading = false; };
@@ -249,6 +263,7 @@ internal sealed class SettingsForm : Form
         _hideTexture.Checked = _settings.HideTextureFromCapture;
         _hideMouse.Checked = _settings.HideMouseFromCapture;
         _startup.Checked = Startup.IsEnabled;
+        _updateCheck.Checked = _settings.CheckForUpdates;
         _loading = false;
         UpdateLabels();
         UpdateEnabledState();

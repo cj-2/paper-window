@@ -102,6 +102,13 @@ internal sealed class Settings
     public string TerminalDayScheme { get; set; } = TerminalTheme.DefaultDay;
     public string TerminalNightScheme { get; set; } = TerminalTheme.DefaultNight;
 
+    /// <summary>Asks GitHub for a newer release (at most once a day) and shows a balloon when there is one.</summary>
+    public bool CheckForUpdates { get; set; } = true;
+    /// <summary>When the last successful check happened (UTC); null if never.</summary>
+    public DateTime? LastUpdateCheck { get; set; }
+    /// <summary>The release the user was last told about, so the balloon appears once per release.</summary>
+    public string LastNotifiedVersion { get; set; } = "";
+
     /// <summary>Whether <paramref name="time"/> falls in the night period; the night may cross midnight. Equal times mean always day.</summary>
     public bool IsNight(TimeSpan time) =>
         NightStart > DayStart
@@ -210,6 +217,7 @@ internal sealed class Settings
         if (!Hotkey.TryParse(ToggleHotkey, out _)) ToggleHotkey = Hotkey.Default.ToString();
         TerminalDayScheme = string.IsNullOrWhiteSpace(TerminalDayScheme) ? TerminalTheme.DefaultDay : TerminalDayScheme.Trim();
         TerminalNightScheme = string.IsNullOrWhiteSpace(TerminalNightScheme) ? TerminalTheme.DefaultNight : TerminalNightScheme.Trim();
+        LastNotifiedVersion ??= "";
         DayStart = TimeOfDay(DayStart);
         NightStart = TimeOfDay(NightStart);
         FixScheduleProfiles();

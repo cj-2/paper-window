@@ -10,6 +10,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>PaperWindow</AssemblyName>
     <RootNamespace>PaperWindow</RootNamespace>
+    <!-- Local builds are the development version; the release workflow overrides this with the tag (-p:Version). -->
+    <Version>0.0.0-dev</Version>
     <ApplicationIcon>assets\paper.ico</ApplicationIcon>
   </PropertyGroup>
 

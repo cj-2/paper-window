@@ -24,6 +24,7 @@ Opções **gerais** (valem para todos os perfis):
 | `ToggleHotkey` | Atalho global em texto (`""` = nenhum) |
 | `ScheduleEnabled`, `DayProfile`, `NightProfile`, `DayStart`, `NightStart` | Agenda dia/noite |
 | `ScheduleWindowsTheme` | Alterna claro/escuro do Windows pelos mesmos horários |
+| `CheckForUpdates`, `LastUpdateCheck`, `LastNotifiedVersion` | Aviso de nova versão (ligado por padrão) e o controle de quando checar e do que já foi anunciado. Veja [atualizacoes.md](atualizacoes.md) |
 | `ScheduleTerminalTheme`, `TerminalDayScheme`, `TerminalNightScheme` | Faz o Windows Terminal acompanhar o modo claro/escuro do Windows, com o esquema de cores escolhido para o dia e para a noite (padrão: One Half Light e Dark+). Desligado por padrão. Veja [windows.md](windows.md#windows-terminal) |
 | `Profiles`, `ActiveProfile` | Lista de perfis e o ativo |
 
